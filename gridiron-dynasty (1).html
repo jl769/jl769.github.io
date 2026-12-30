@@ -1,0 +1,256 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gridiron Dynasty • Franchise Select</title><style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#081322;color:#f3f6fc;font:15px system-ui}main{max-width:1180px;margin:auto;padding:22px}header{display:flex;justify-content:space-between;gap:15px;align-items:center}h1{margin:0;font-size:clamp(25px,4vw,38px)}.muted{color:#b6c2d4}.tag{color:#8cf5b9;background:#163c30;padding:8px 12px;border-radius:30px;font-weight:800;font-size:12px}.controls{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}input,select,button{font:inherit;border-radius:10px;padding:11px 14px}input,select{background:#172840;color:white;border:1px solid #4b607b}input{flex:2;min-width:180px}select{flex:1;min-width:150px}button{cursor:pointer;border:1px solid #55708d;background:#203a55;color:#fff}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffcc33;outline-offset:2px}.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}.team{min-height:170px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#0008,#0008),linear-gradient(145deg,var(--team),#12263d 85%);border:2px solid #39516b}.team:hover,.team[aria-pressed=true]{border-color:#ffcf40;transform:translateY(-1px)}.team img{width:76px;height:76px;object-fit:contain}.team b{font-size:14px}.team small{color:#d5deec}.panel{border:1px solid #486078;background:#13253b;border-radius:18px;padding:22px;margin:18px 0}.hidden{display:none!important}.dashboard{background:linear-gradient(130deg,#203e30,#0e241d 80%);border-color:#5e795d}.dashhead{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.dashhead img{width:112px;height:112px;object-fit:contain}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.stat{background:#0e261e;border:1px solid #50715b;border-radius:12px;padding:16px;text-align:center}.stat strong{font-size:30px;display:block;color:#ffd349}.stat span{font-size:11px;color:#c3d7c8}.actions{display:flex;gap:10px;flex-wrap:wrap}.primary{background:#ffca30;color:#182d1e;font-weight:900;border:0}.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:9px}.player{background:#173e2d;border:1px solid #53745c;border-radius:10px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:12px}.player .ovr{color:#ffd349;font-weight:900}.note{padding:12px;background:#263648;border-radius:9px;margin:14px 0}a{color:#ffe084}@media(max-width:570px){.stats{grid-template-columns:repeat(2,1fr)}main{padding:12px}.teams{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><main><header><div><h1>🏈 Gridiron Dynasty</h1><p class="muted">Pick a team to start your franchise.</p></div></header><section id="selectScreen"><div class="controls"><input id="search" placeholder="Search 32 NFL teams" aria-label="Search teams"><select id="conference" aria-label="Conference"><option value="">Both conferences</option><option>AFC</option><option>NFC</option></select><select id="division" aria-label="Division"><option value="">All divisions</option><option>East</option><option>North</option><option>South</option><option>West</option></select></div><p id="count" class="muted"></p><div class="teams" id="teams"></div></section><section id="game" class="panel hidden"></section><footer class="muted">Player ratings are unofficial game estimates. Rosters may be out of date.</footer></main><script>const teams=[["Buffalo Bills", "BUF", "AFC East", "#00338d", "#c60c30"], ["Miami Dolphins", "MIA", "AFC East", "#008e97", "#fc4c02"], ["New York Jets", "NYJ", "AFC East", "#125740", "#fff"], ["New England Patriots", "NE", "AFC East", "#002244", "#c60c30"], ["Baltimore Ravens", "BAL", "AFC North", "#241773", "#9e7c0c"], ["Cincinnati Bengals", "CIN", "AFC North", "#fb4f14", "#111"], ["Cleveland Browns", "CLE", "AFC North", "#311d00", "#ff3c00"], ["Pittsburgh Steelers", "PIT", "AFC North", "#ffb612", "#101820"], ["Houston Texans", "HOU", "AFC South", "#03202f", "#a71930"], ["Indianapolis Colts", "IND", "AFC South", "#002c5f", "#fff"], ["Jacksonville Jaguars", "JAX", "AFC South", "#006778", "#d7a22a"], ["Tennessee Titans", "TEN", "AFC South", "#0c2340", "#4b92db"], ["Denver Broncos", "DEN", "AFC West", "#fb4f14", "#002244"], ["Kansas City Chiefs", "KC", "AFC West", "#e31837", "#ffb81c"], ["Las Vegas Raiders", "LV", "AFC West", "#202020", "#a5acaf"], ["Los Angeles Chargers", "LAC", "AFC West", "#0080c6", "#ffc20e"], ["Dallas Cowboys", "DAL", "NFC East", "#003594", "#869397"], ["New York Giants", "NYG", "NFC East", "#0b2265", "#a71930"], ["Philadelphia Eagles", "PHI", "NFC East", "#004c54", "#a5acaf"], ["Washington Commanders", "WSH", "NFC East", "#5a1414", "#ffb612"], ["Chicago Bears", "CHI", "NFC North", "#0b162a", "#c83803"], ["Detroit Lions", "DET", "NFC North", "#0076b6", "#b0b7bc"], ["Green Bay Packers", "GB", "NFC North", "#203e30", "#ffb612"], ["Minnesota Vikings", "MIN", "NFC North", "#4f2683", "#ffc62f"], ["Atlanta Falcons", "ATL", "NFC South", "#a71930", "#111"], ["Carolina Panthers", "CAR", "NFC South", "#0085ca", "#101820"], ["New Orleans Saints", "NO", "NFC South", "#d3bc8d", "#101820"], ["Tampa Bay Buccaneers", "TB", "NFC South", "#d50a0a", "#ff7900"], ["Arizona Cardinals", "ARI", "NFC West", "#97233f", "#111"], ["Los Angeles Rams", "LAR", "NFC West", "#003594", "#ffa300"], ["San Francisco 49ers", "SF", "NFC West", "#aa0000", "#b3995d"], ["Seattle Seahawks", "SEA", "NFC West", "#002244", "#69be28"]],players=[{"name": "Micah Parsons", "pos": "EDGE", "num": 1, "ovr": 97}, {"name": "Xavier McKinney", "pos": "S", "num": 29, "ovr": 94}, {"name": "Evan Williams", "pos": "S", "num": 33, "ovr": 91}, {"name": "Jordan Love", "pos": "QB", "num": 10, "ovr": 90}, {"name": "Christian Watson", "pos": "WR", "num": 9, "ovr": 90}, {"name": "Josh Jacobs", "pos": "RB", "num": 8, "ovr": 88}, {"name": "Matthew Golden", "pos": "WR", "num": 0, "ovr": 88}, {"name": "Tucker Kraft", "pos": "TE", "num": 85, "ovr": 86}, {"name": "Edgerrin Cooper", "pos": "LB", "num": 56, "ovr": 86}, {"name": "Lukas Van Ness", "pos": "EDGE", "num": 90, "ovr": 85}];const $=id=>document.getElementById(id);
+const R=`BUF:Josh Allen 99,James Cook 91,DJ Moore 87,Greg Rousseau 86,Ed Oliver 86
+MIA:Malik Willis 80,De'Von Achane 92,Malik Washington 78,Jordyn Brooks 89,Chop Robinson 80
+NYJ:Geno Smith 80,Breece Hall 87,Garrett Wilson 90,Minkah Fitzpatrick 87,Will McDonald IV 84
+NE:Drake Maye 94,TreVeyon Henderson 85,A.J. Brown 93,Christian Gonzalez 92,Milton Williams 88
+BAL:Lamar Jackson 97,Derrick Henry 93,Zay Flowers 88,Kyle Hamilton 95,Trey Hendrickson 92
+CIN:Joe Burrow 96,Chase Brown 85,Ja'Marr Chase 98,Tee Higgins 88,Dexter Lawrence 92
+CLE:Deshaun Watson 74,Quinshon Judkins 84,Jerry Jeudy 82,Jared Verse 90,Denzel Ward 89
+PIT:Aaron Rodgers 83,Jaylen Warren 84,DK Metcalf 87,T.J. Watt 93,Cameron Heyward 90
+HOU:C.J. Stroud 86,David Montgomery 83,Nico Collins 92,Will Anderson Jr. 96,Derek Stingley Jr. 95
+IND:Daniel Jones 83,Jonathan Taylor 95,Alec Pierce 84,Sauce Gardner 90,DeForest Buckner 88
+JAX:Trevor Lawrence 87,Bhayshul Tuten 79,Brian Thomas Jr. 85,Josh Hines-Allen 89,Travis Hunter 83
+TEN:Cam Ward 81,Tony Pollard 81,Carnell Tate 80,Jeffery Simmons 93,Jermaine Johnson 82
+DEN:Bo Nix 87,J.K. Dobbins 83,Jaylen Waddle 88,Patrick Surtain II 97,Nik Bonitto 91
+KC:Patrick Mahomes 96,Kenneth Walker III 87,Rashee Rice 86,Chris Jones 92,George Karlaftis 85
+LV:Fernando Mendoza 79,Ashton Jeanty 87,Brock Bowers 94,Maxx Crosby 95,Kwity Paye 80
+LAC:Justin Herbert 92,Omarion Hampton 84,Ladd McConkey 87,Derwin James 93,Tuli Tuipulotu 87
+DAL:Dak Prescott 91,Javonte Williams 85,CeeDee Lamb 94,Quinnen Williams 91,DeMarvion Overshown 82
+NYG:Jaxson Dart 83,Cam Skattebo 83,Malik Nabers 91,Brian Burns 92,Abdul Carter 86
+PHI:Jalen Hurts 89,Saquon Barkley 94,DeVonta Smith 90,Jalen Carter 91,Quinyon Mitchell 93
+WSH:Jayden Daniels 88,Jacory Croskey-Merritt 80,Terry McLaurin 89,Odafe Oweh 84,Frankie Luvu 84
+CHI:Caleb Williams 88,D'Andre Swift 84,Rome Odunze 86,Montez Sweat 87,Jaylon Johnson 87
+DET:Jared Goff 90,Jahmyr Gibbs 95,Amon-Ra St. Brown 95,Aidan Hutchinson 95,Brian Branch 89
+MIN:Kyler Murray 84,Aaron Jones 82,Justin Jefferson 97,Andrew Van Ginkel 87,Byron Murphy Jr. 86
+ATL:Tua Tagovailoa 80,Bijan Robinson 96,Drake London 90,A.J. Terrell 87,Jalon Walker 82
+CAR:Bryce Young 83,Chuba Hubbard 82,Tetairoa McMillan 87,Jaycee Horn 90,Derrick Brown 90
+NO:Tyler Shough 81,Travis Etienne 84,Chris Olave 90,Chase Young 85,Kool-Aid McKinstry 82
+TB:Baker Mayfield 87,Bucky Irving 85,Emeka Egbuka 86,Antoine Winfield Jr. 90,Vita Vea 89
+ARI:Jacoby Brissett 79,Jeremiyah Love 85,Marvin Harrison Jr. 84,Budda Baker 89,Josh Sweat 85
+LAR:Matthew Stafford 96,Kyren Williams 87,Puka Nacua 97,Myles Garrett 99,Trent McDuffie 93
+SF:Brock Purdy 89,Christian McCaffrey 93,Mike Evans 86,Nick Bosa 92,Fred Warner 95
+SEA:Sam Darnold 87,Zach Charbonnet 81,Jaxon Smith-Njigba 97,Devon Witherspoon 93,Leonard Williams 90`;
+const P=`Jeremiah Smith WR,Arch Manning QB,Dante Moore QB,Leonard Moore CB,Colin Simmons EDGE,Ashton Hampton CB,Jordan Seaton OT,Dylan Stewart EDGE,Drew Mestemaker QB,CJ Carr QB,Cam Coleman WR,Julian Sayin QB,Ellis Robinson IV CB,Charlie Becker WR,KJ Bolden S,Jamari Johnson TE,A'Mauri Washington DT,LaNorris Sellers QB,Ryan Coleman-Williams WR,David Stone DT,Trey'Dez Green TE,Ahmad Hardy RB,Kewan Lacy RB,Nick Marsh WR,Matayo Uiagalelei EDGE,Sammy Brown LB`;
+const POS=['QB','RB','WR','DEF','DEF'],KEY='gd-save',ab=teams.map(t=>t[1]);
+const T=a=>teams.find(t=>t[1]===a),rnd=n=>Math.floor(Math.random()*n),best=a=>a.sort((x,y)=>y.ovr-x.ovr);
+let S=null;
+function newRosters(){const o={};for(const l of R.split('\n')){const[a,s]=l.split(':');o[a]=s.split(',').map((x,i)=>{const k=x.lastIndexOf(' ');return{name:x.slice(0,k),ovr:+x.slice(k+1),pos:i===1&&a==='LV'?'RB':i===2&&a==='LV'?'TE':POS[i]}})}o.GB=players.map(p=>({...p}));o.BUF=`QB:Josh Allen 99,Kyle Allen 69
+RB:James Cook 92,Ray Davis 77,Ty Johnson 75
+WR:DJ Moore 85,Khalil Shakir 85,Keon Coleman 74,Skyler Bell 74,Greg Dortch 73,Tyrell Shavers 70
+TE:Dalton Kincaid 86,Dawson Knox 78,Jackson Hawes 75,Keleki Latu 66
+OL:Dion Dawkins 88,Spencer Brown 85,O'Cyrus Torrence 83,Connor McGovern 83,Lloyd Cushenberry III 76,Alec Anderson 73,Austin Corbett 73,Tylan Grable 69,Jude Bowry 68
+DL:Ed Oliver 87,Deone Walker 84,T.J. Sanders 76,Landon Jackson 71,DeWayne Carter 71
+LB:Greg Rousseau 91,Bradley Chubb 82,Terrel Bernard 81,TJ Parker 77,Michael Hoecht 77,Dorian Williams 75,Javon Solomon 73,Michael Danna 73,Joe Andreessen 70,Kaleb Elarms-Orr 68
+DB:Christian Benford 86,Cole Bishop 85,Maxwell Hairston 80,Amani Hooker 85,Davison Igbinosun 74,Damar Hamlin 72,Jordan Hancock 71,Sam Franklin Jr. 69,Te'Cory Couch 67,Jalon Kilgore 66
+K:Tyler Bass 78
+P:Tommy Doman Jr. 71
+LS:Reid Ferguson 73`.split('\n').flatMap(l=>{const[pos,x]=l.split(':');return x.split(',').map(n=>{const k=n.lastIndexOf(' ');return{name:n.slice(0,k),ovr:+n.slice(k+1),pos}})});o.MIA=`QB:Malik Willis 80,Kyle McCord 65,Brady Cook 63
+RB:De'Von Achane 87,Jaylen Wright 76,Ollie Gordon II 74,Kaytron Allen 71,Carlos Washington 66
+WR:Malik Washington 77,Jalen Tolbert 75,Chris Bell 75,Caleb Douglas 72,Jalen Reagor 68
+TE:Greg Dulcich 77,Will Kacmarek 70,Justin Joly 68
+OL:Aaron Brewer 88,Patrick Paul 82,Austin Jackson 76,Kadyn Proctor 76,Jonah Savaiinaea 72,Christian Haynes 66,Andrew Meyer 64,Caedan Wallace 64,Jarrett Kingston 63,Alan Herron 60
+DL:Zach Sieler 83,Kenneth Grant 80,Jordan Jefferson 68,Eric Watts 67,Malik Herring 66,Keith Cooper Jr. 63,Junior Tafuna 62,Max Llewellyn 62
+LB:Jordyn Brooks 85,Jacob Rodriguez 81,Chop Robinson 80,Joshua Uche 72,Willie Gay Jr. 72,Kyle Louis 70,Trey Moore 69,Jackson Woodard 63
+DB:Chris Johnson 79,Julius Brents 73,Jason Marshall Jr. 70,Dante Trader Jr. 70,Darrell Baker Jr. 69,Michael Taaffe 68,Marcellas Dial Jr. 66,Zayne Anderson 65
+K:Daniel Carlson 78
+P:Jack Browning 68
+LS:Tucker Addington 64`.split('\n').flatMap(l=>{const[pos,x]=l.split(':');return x.split(',').map(n=>{const k=n.lastIndexOf(' ');return{name:n.slice(0,k),ovr:+n.slice(k+1),pos}})});o.NYJ=`QB:Geno Smith 78,Cade Klubnik 70
+RB:Breece Hall 87,Braelon Allen 76,Isaiah Davis 73,Kene Nwangwu 70,Andrew Beck 70
+WR:Garrett Wilson 90,Omar Cooper Jr. 77,Adonai Mitchell 76,Isaiah Williams 70,Tim Patrick 70,Malik McClain 62
+TE:Kenyon Sadiq 80,Mason Taylor 79,Jeremy Ruckert 71,Jelani Woods 66
+OL:Joe Tippmann 82,Olu Fashanu 83,Armand Membou 85,Josh Myers 74,Dylan Parham 73,Chukwuma Okorafor 66,Max Mitchell 65,Anez Cooper 63
+DL:Harrison Phillips 77,T'Vondre Sweat 77,David Onyemata 76,Jowon Briggs 74,Darrell Jackson Jr. 68,Jack Heflin 62
+EDGE:Will McDonald IV 81,David Bailey 82,Joseph Ossai 76,Kingsley Enagbare 74
+LB:Demario Davis 85,Jamien Sherwood 81,Trevin Wallace 70,Troy Reeder 66,Marcelino McCrary-Ball 63,Jaden Keller 62
+DB:Minkah Fitzpatrick 87,Brandon Stephens 76,D'Angelo Ponds 76,Azareye'h Thomas 79,Dane Belton 74,Nahshon Wright 74,Malachi Moore 73,Qwan'tez Stiggers 66,VJ Payne 62
+K:Jason Sanders 76
+P:Austin McNamara 74
+LS:Thomas Hennessy 72`.split('\n').flatMap(l=>{const[pos,x]=l.split(':');return x.split(',').map(n=>{const k=n.lastIndexOf(' ');return{name:n.slice(0,k),ovr:+n.slice(k+1),pos}})});o.NE=`QB:Drake Maye 96,Tommy DeVito 70,Behren Morton 65
+RB:Rhamondre Stevenson 84,TreVeyon Henderson 83,Corey Kiner 68
+WR:A.J. Brown 87,Romeo Doubs 80,DeMario Douglas 79,Mack Hollins 76,Kyle Williams 75
+TE:Hunter Henry 85,Eli Raridon 74,Cameron Latu 66,Jack Westover 64
+OL:Will Campbell 84,Morgan Moses 82,Alijah Vera-Tucker 82,Jared Wilson 78,Ben Brown 72,Matt Pryor 70,Marcus Bryant 68,Walter Rouse 66,Dametrious Crownover 63
+DL:Milton Williams 86,Cory Durden 74,DaQuan Jones 74,Joshua Farmer 72,Leonard Taylor III 69,Eric Gregory 66
+EDGE:Dre'Mont Jones 80,Elijah Ponder 73,Gabe Jacas 80
+LB:Robert Spillane 85,Christian Elliss 78,Darius Muasau 69,Namdi Obiazor 65,Erick Hunter 63
+DB:Christian Gonzalez 95,Kevin Byard III 84,Marcus Jones 81,Carlton Davis III 82,Craig Woodson 80,Jaylen Reed 72,Karon Prunty 70,Charles Woods 67,Mike Brown 67,Brenden Schooler 67,Channing Canada 64
+K:Andy Borregales 78
+P:Mitch Wishnowsky 74
+LS:Julian Ashby 68`.split('\n').flatMap(l=>{const[pos,x]=l.split(':');return x.split(',').map(n=>{const k=n.lastIndexOf(' ');return{name:n.slice(0,k),ovr:+n.slice(k+1),pos}})});o.BAL=`QB:Lamar Jackson 94,Jacoby Brissett 76,Tyler Huntley 73
+RB:Derrick Henry 92,Justice Hill 76,Rasheen Ali 68,Adam Randall 67
+WR:Zay Flowers 88,Ja'Kobi Lane 74,Elijah Sarratt 73,Devontez Walker 71,Devin Duvernay 70
+TE:Mark Andrews 82,Durham Smythe 70,Matt Hibner 68,Josh Cuevas 67
+OL:Ronnie Stanley 86,Cam Jurgens 84,Roger Rosengarten 81,John Simpson 78,Vega Ioane 77,Ryan Neuzil 72,Ethan Pocic 71,Emery Jones Jr. 70,Carson Vinson 65,Jovaughn Gwyn 64
+DL:Nnamdi Madubuike 88,Travis Jones 83,Calais Campbell 76,John Jenkins 74,Aeneas Peebles 68
+EDGE:Trey Hendrickson 88,Mike Green 81,Tavius Robinson 75,Zion Young 74,Adisa Isaac 68,Kaimon Rucker 64
+LB:Roquan Smith 91,Trenton Simpson 76,Teddye Buchanan 75,Jay Higgins 66
+DB:Kyle Hamilton 95,Marlon Humphrey 81,Nate Wiggins 84,Malaki Starks 79,Chidobe Awuzie 74,Jaylinn Hawkins 73,T.J. Tampa Jr. 70,Chandler Rivers 69,Keyon Martin 66
+K:Tyler Loop 77
+P:Ryan Eckley 73
+LS:Nick Moore 75`.split('\n').flatMap(l=>{const[pos,x]=l.split(':');return x.split(',').map(n=>{const k=n.lastIndexOf(' ');return{name:n.slice(0,k),ovr:+n.slice(k+1),pos}})});o.CIN=`QB:Joe Burrow 97,Joe Flacco 76
+RB:Chase Brown 86,Samaje Perine 75,Tahj Brooks 71
+WR:Ja'Marr Chase 99,Tee Higgins 89,Andrei Iosivas 77,Colbie Young 71,Mitchell Tinsley 69,Dohnte Meyers 64
+TE:Mike Gesicki 78,Drew Sample 74,Erick All 74,Jack Endries 67
+OL:Amarius Mims 87,Orlando Brown Jr. 81,Ted Karras 79,Dylan Fairchild 76,Dalton Risner 73,Jalen Rivers 67,Connor Lew 66,Brian Parker II 63,Javon Foster 62,Jacob Bayer 60
+DL:Dexter Lawrence II 92,Jonathan Allen 81,B.J. Hill 80,T.J. Slaton Jr. 75,Kris Jenkins Jr. 72,Landon Robinson 63
+EDGE:Boye Mafe 87,Myles Murphy 79,Shemar Stewart 76,Cashius Howell 76
+LB:Barrett Carter 74,Demetrius Knight Jr. 73,Oren Burks 68,Jack Kiser 64,Swayze Bozeman 62,Joe Giles-Harris 61
+DB:DJ Turner II 84,Bryan Cook 83,Jordan Battle 78,Dax Hill 75,Kyle Dugger 75,Josh Newton 69,Tacario Davis 68,DJ Ivey 64,PJ Jules 61
+K:Evan McPherson 87
+P:Ryan Rehkow 78
+LS:William Wagner 68`.split('\n').flatMap(l=>{const[pos,x]=l.split(':');return x.split(',').map(n=>{const k=n.lastIndexOf(' ');return{name:n.slice(0,k),ovr:+n.slice(k+1),pos}})});o.CLE=`QB:Deshaun Watson 70,Shedeur Sanders 73,Taylen Green 66
+RB:Quinshon Judkins 84,Dylan Sampson 76,Raheim Sanders 67
+WR:Jerry Jeudy 79,KC Concepcion 81,Denzel Boston 81,Isaiah Bond 73,Malachi Corley 69,Tylan Wallace 68
+TE:Harold Fannin Jr. 85,Blake Whiteheart 66,Carsen Ryan 65
+OL:Zion Johnson 80,Spencer Fano 79,Tytus Howard 79,Elgton Jenkins 78,Teven Jenkins 75,Dawand Jones 72,Zak Zinter 68,Luke Wypler 68,Austin Barber 67,Parker Brailsford 66
+DL:Jared Verse 87,Mason Graham 84,Maliek Collins 78,Isaiah McGuire 76,Mike Hall Jr. 72,Alex Wright 72,Derek Barnett 70,Kalia Davis 66,Sam Kamara 64
+LB:Carson Schwesinger 86,Quincy Williams 78,Sam Williams 70,Winston Reid 63,Justin Jefferson 63,Easton Mascarenas-Arnold 62,Edefuan Ulofoshio 61
+DB:Denzel Ward 96,Grant Delpit 82,Tyson Campbell 81,Emmanuel McNeil-Warren 79,Ronnie Hickman 74,Mekhi Blackmon 68,Myles Harden 68,Daniel Thomas 65,Noah Igbinoghene 64
+K:Andre Szmyt 77
+P:Corey Bojorquez 76
+LS:Rex Sunahara 65`.split('\n').flatMap(l=>{const[pos,x]=l.split(':');return x.split(',').map(n=>{const k=n.lastIndexOf(' ');return{name:n.slice(0,k),ovr:+n.slice(k+1),pos}})});o.PIT=`QB:Drew Allar 72,Mason Rudolph 71,Will Howard 70
+RB:Jaylen Warren 86,Rico Dowdle 82,Travis Homer 70,Eli Heidenreich 68,Riley Nowakowski 65
+WR:DK Metcalf 82,Michael Pittman Jr. 79,Germie Bernard 76,Roman Wilson 73,Ben Skowronek 67,Kaden Wetjen 66
+TE:Pat Freiermuth 81,Darnell Washington 80,Robert Tonyan 64
+OL:Zach Frazier 87,Troy Fautanu 82,Mason McCormick 81,Max Iheanachor 74,Spencer Anderson 71,Dylan Cook 68,Gennings Dunker 68,Brock Hoffman 66,Ryan McCollum 64,Jack Driscoll 64
+DL:Cameron Heyward 92,Derrick Harmon 80,Keeanu Benton 79,Sebastian Joseph-Day 72,Yahya Black 70,Dean Lowry 65,Esezi Otomewo 64
+LB:T.J. Watt 94,Alex Highsmith 85,Nick Herbig 84,Patrick Queen 81,Payton Wilson 78,Jack Sawyer 76,Cole Holcomb 69,Carson Bruener 63
+DB:Jalen Ramsey 89,Jamel Dean 83,Jaquan Brisker 79,DeShon Elliott 79,Asante Samuel Jr. 69,Brandin Echols 69,Daylen Everette 76,Robert Spears-Jennings 68
+K:Chris Boswell 88
+P:Cameron Johnston 75
+LS:Christian Kuntz 68`.split('\n').flatMap(l=>{const[pos,x]=l.split(':');return x.split(',').map(n=>{const k=n.lastIndexOf(' ');return{name:n.slice(0,k),ovr:+n.slice(k+1),pos}})});o.CLE=`QB:Deshaun Watson 70,Shedeur Sanders 73,Taylen Green 66
+RB:Quinshon Judkins 84,Dylan Sampson 76,Raheim Sanders 67
+WR:Jerry Jeudy 79,KC Concepcion 81,Denzel Boston 81,Isaiah Bond 73,Malachi Corley 69,Tylan Wallace 68
+TE:Harold Fannin Jr. 85,Blake Whiteheart 66,Carsen Ryan 65
+OL:Zion Johnson 80,Spencer Fano 79,Tytus Howard 79,Elgton Jenkins 78,Teven Jenkins 75,Dawand Jones 72,Zak Zinter 68,Luke Wypler 68,Austin Barber 67,Parker Brailsford 66
+DL:Jared Verse 87,Mason Graham 84,Maliek Collins 78,Isaiah McGuire 76,Mike Hall Jr. 72,Alex Wright 72,Derek Barnett 70,Kalia Davis 66,Sam Kamara 64
+LB:Carson Schwesinger 86,Quincy Williams 78,Sam Williams 70,Winston Reid 63,Justin Jefferson 63,Easton Mascarenas-Arnold 62,Edefuan Ulofoshio 61
+DB:Denzel Ward 96,Grant Delpit 82,Tyson Campbell 81,Emmanuel McNeil-Warren 79,Ronnie Hickman 74,Mekhi Blackmon 68,Myles Harden 68,Daniel Thomas 65,Noah Igbinoghene 64
+K:Andre Szmyt 77
+P:Corey Bojorquez 76
+LS:Rex Sunahara 65`.split('\n').flatMap(l=>{const[pos,x]=l.split(':');return x.split(',').map(n=>{const k=n.lastIndexOf(' ');return{name:n.slice(0,k),ovr:+n.slice(k+1),pos}})});o.HOU=`QB:C.J. Stroud 89,Davis Mills 74
+RB:David Montgomery 81,Woody Marks 77,Emari Demercado 70
+WR:Nico Collins 92,Jayden Higgins 79,Marvin Harrison Jr. 82,Tank Dell 77,Kayshon Boutte 76,Jaylin Noel 74,Xavier Hutchinson 70
+TE:Dalton Schultz 81,Marlin Klein 70,Foster Moreau 68,Cade Stover 67
+OL:Aireontae Ersery 79,Wyatt Teller 77,Ed Ingram 77,Keylan Rutledge 74,Braden Smith 76,Jake Andrews 70,Trent Brown 69,Evan Brown 68,Febechi Nwaiwu 66
+DL:Will Anderson Jr. 97,Danielle Hunter 92,Christian Barmore 80,Jadeveon Clowney 76,Kayden McDonald 76,Sheldon Rankins 75,Tommy Togiai 72,Logan Hall 70,Naquan Jones 66
+LB:Azeez Al-Shaair 83,Henry To'oTo'o 78,E.J. Speed 75,Kenneth Murray Jr. 69,Jake Hansen 65,Wade Woodaz 65,Chad Muma 64
+DB:Derek Stingley Jr. 93,Kamari Lassiter 83,Jalen Pitre 85,Calen Bullock 81,Reed Blankenship 80,Jaylin Smith 70,M.J. Stewart 68,Kamari Ramsey 68,Tremon Smith 64
+K:Ka'imi Fairbairn 86
+P:Kai Kroeger 70
+LS:Austin Brinkman 65`.split('\n').flatMap(l=>{const[pos,x]=l.split(':');return x.split(',').map(n=>{const k=n.lastIndexOf(' ');return{name:n.slice(0,k),ovr:+n.slice(k+1),pos}})});o.CLE=`QB:Deshaun Watson 70,Shedeur Sanders 73,Taylen Green 66
+RB:Quinshon Judkins 84,Dylan Sampson 76,Raheim Sanders 67
+WR:Jerry Jeudy 79,KC Concepcion 81,Denzel Boston 81,Isaiah Bond 73,Malachi Corley 69,Tylan Wallace 68
+TE:Harold Fannin Jr. 85,Blake Whiteheart 66,Carsen Ryan 65
+OL:Zion Johnson 80,Spencer Fano 79,Tytus Howard 79,Elgton Jenkins 78,Teven Jenkins 75,Dawand Jones 72,Zak Zinter 68,Luke Wypler 68,Austin Barber 67,Parker Brailsford 66
+DL:Jared Verse 87,Mason Graham 84,Maliek Collins 78,Isaiah McGuire 76,Mike Hall Jr. 72,Alex Wright 72,Derek Barnett 70,Kalia Davis 66,Sam Kamara 64
+LB:Carson Schwesinger 86,Quincy Williams 78,Sam Williams 70,Winston Reid 63,Justin Jefferson 63,Easton Mascarenas-Arnold 62,Edefuan Ulofoshio 61
+DB:Denzel Ward 96,Grant Delpit 82,Tyson Campbell 81,Emmanuel McNeil-Warren 79,Ronnie Hickman 74,Mekhi Blackmon 68,Myles Harden 68,Daniel Thomas 65,Noah Igbinoghene 64
+K:Andre Szmyt 77
+P:Corey Bojorquez 76
+LS:Rex Sunahara 65`.split('\n').flatMap(l=>{const[pos,x]=l.split(':');return x.split(',').map(n=>{const k=n.lastIndexOf(' ');return{name:n.slice(0,k),ovr:+n.slice(k+1),pos}})});o.PIT=`QB:Drew Allar 72,Mason Rudolph 71,Will Howard 70
+RB:Jaylen Warren 86,Rico Dowdle 82,Travis Homer 70,Eli Heidenreich 68,Riley Nowakowski 65
+WR:DK Metcalf 82,Michael Pittman Jr. 79,Germie Bernard 76,Roman Wilson 73,Ben Skowronek 67,Kaden Wetjen 66
+TE:Pat Freiermuth 81,Darnell Washington 80,Robert Tonyan 64
+OL:Zach Frazier 87,Troy Fautanu 82,Mason McCormick 81,Max Iheanachor 74,Spencer Anderson 71,Dylan Cook 68,Gennings Dunker 68,Brock Hoffman 66,Ryan McCollum 64,Jack Driscoll 64
+DL:Cameron Heyward 92,Derrick Harmon 80,Keeanu Benton 79,Sebastian Joseph-Day 72,Yahya Black 70,Dean Lowry 65,Esezi Otomewo 64
+LB:T.J. Watt 94,Alex Highsmith 85,Nick Herbig 84,Patrick Queen 81,Payton Wilson 78,Jack Sawyer 76,Cole Holcomb 69,Carson Bruener 63
+DB:Jalen Ramsey 89,Jamel Dean 83,Jaquan Brisker 79,DeShon Elliott 79,Asante Samuel Jr. 69,Brandin Echols 69,Daylen Everette 76,Robert Spears-Jennings 68
+K:Chris Boswell 88
+P:Cameron Johnston 75
+LS:Christian Kuntz 68`.split('\n').flatMap(l=>{const[pos,x]=l.split(':');return x.split(',').map(n=>{const k=n.lastIndexOf(' ');return{name:n.slice(0,k),ovr:+n.slice(k+1),pos}})});o.CLE=`QB:Deshaun Watson 70,Shedeur Sanders 73,Taylen Green 66
+RB:Quinshon Judkins 84,Dylan Sampson 76,Raheim Sanders 67
+WR:Jerry Jeudy 79,KC Concepcion 81,Denzel Boston 81,Isaiah Bond 73,Malachi Corley 69,Tylan Wallace 68
+TE:Harold Fannin Jr. 85,Blake Whiteheart 66,Carsen Ryan 65
+OL:Zion Johnson 80,Spencer Fano 79,Tytus Howard 79,Elgton Jenkins 78,Teven Jenkins 75,Dawand Jones 72,Zak Zinter 68,Luke Wypler 68,Austin Barber 67,Parker Brailsford 66
+DL:Jared Verse 87,Mason Graham 84,Maliek Collins 78,Isaiah McGuire 76,Mike Hall Jr. 72,Alex Wright 72,Derek Barnett 70,Kalia Davis 66,Sam Kamara 64
+LB:Carson Schwesinger 86,Quincy Williams 78,Sam Williams 70,Winston Reid 63,Justin Jefferson 63,Easton Mascarenas-Arnold 62,Edefuan Ulofoshio 61
+DB:Denzel Ward 96,Grant Delpit 82,Tyson Campbell 81,Emmanuel McNeil-Warren 79,Ronnie Hickman 74,Mekhi Blackmon 68,Myles Harden 68,Daniel Thomas 65,Noah Igbinoghene 64
+K:Andre Szmyt 77
+P:Corey Bojorquez 76
+LS:Rex Sunahara 65`.split('\n').flatMap(l=>{const[pos,x]=l.split(':');return x.split(',').map(n=>{const k=n.lastIndexOf(' ');return{name:n.slice(0,k),ovr:+n.slice(k+1),pos}})});o.IND=`QB:Anthony Richardson 70,Riley Leonard 69
+RB:Jonathan Taylor 93,DJ Giddens 72,Seth McGowan 71
+WR:Alec Pierce 84,Ashton Dulin 70,Nick Westbrook-Ikhine 70,Laquon Treadwell 68,Deion Burks 68
+TE:Tyler Warren 87,Mo Alie-Cox 69,Andrew Ogletree 68
+OL:Bernhard Raimann 85,Tanor Bortolini 80,Matt Goncalves 75,Jalen Travis 72,Jalen Farmer 70,Dalton Tucker 64,Luke Tenuta 63,Sedrick Van Pran-Granger 63
+DL:Grover Stewart 83,Adetomiwa Adebawore 70,Jerry Tillery 69
+EDGE:Laiatu Latu 84,Arden Key 77,Jaylahn Tuimoloau 74,Micheal Clemons 70,George Gumbs Jr. 66,Caden Curry 64
+LB:CJ Allen 75,Germaine Pratt 74,Akeem Davis-Gaither 72,Bryce Boettcher 69,Jaylon Carlies 68
+DB:Sauce Gardner 87,Camryn Bynum 83,Charvarius Ward 82,AJ Haulcy 76,Justin Walley 74,Cam Taylor-Britt 73,Hunter Wohler 67,Cameron Mitchell 67,Jonathan Owens 66,Daniel Scott 63
+K:Spencer Shrader 83
+P:Rigoberto Sanchez 75
+LS:Luke Rhodes 70`.split('\n').flatMap(l=>{const[pos,x]=l.split(':');return x.split(',').map(n=>{const k=n.lastIndexOf(' ');return{name:n.slice(0,k),ovr:+n.slice(k+1),pos}})});o.CLE=`QB:Deshaun Watson 70,Shedeur Sanders 73,Taylen Green 66
+RB:Quinshon Judkins 84,Dylan Sampson 76,Raheim Sanders 67
+WR:Jerry Jeudy 79,KC Concepcion 81,Denzel Boston 81,Isaiah Bond 73,Malachi Corley 69,Tylan Wallace 68
+TE:Harold Fannin Jr. 85,Blake Whiteheart 66,Carsen Ryan 65
+OL:Zion Johnson 80,Spencer Fano 79,Tytus Howard 79,Elgton Jenkins 78,Teven Jenkins 75,Dawand Jones 72,Zak Zinter 68,Luke Wypler 68,Austin Barber 67,Parker Brailsford 66
+DL:Jared Verse 87,Mason Graham 84,Maliek Collins 78,Isaiah McGuire 76,Mike Hall Jr. 72,Alex Wright 72,Derek Barnett 70,Kalia Davis 66,Sam Kamara 64
+LB:Carson Schwesinger 86,Quincy Williams 78,Sam Williams 70,Winston Reid 63,Justin Jefferson 63,Easton Mascarenas-Arnold 62,Edefuan Ulofoshio 61
+DB:Denzel Ward 96,Grant Delpit 82,Tyson Campbell 81,Emmanuel McNeil-Warren 79,Ronnie Hickman 74,Mekhi Blackmon 68,Myles Harden 68,Daniel Thomas 65,Noah Igbinoghene 64
+K:Andre Szmyt 77
+P:Corey Bojorquez 76
+LS:Rex Sunahara 65`.split('\n').flatMap(l=>{const[pos,x]=l.split(':');return x.split(',').map(n=>{const k=n.lastIndexOf(' ');return{name:n.slice(0,k),ovr:+n.slice(k+1),pos}})});o.PIT=`QB:Drew Allar 72,Mason Rudolph 71,Will Howard 70
+RB:Jaylen Warren 86,Rico Dowdle 82,Travis Homer 70,Eli Heidenreich 68,Riley Nowakowski 65
+WR:DK Metcalf 82,Michael Pittman Jr. 79,Germie Bernard 76,Roman Wilson 73,Ben Skowronek 67,Kaden Wetjen 66
+TE:Pat Freiermuth 81,Darnell Washington 80,Robert Tonyan 64
+OL:Zach Frazier 87,Troy Fautanu 82,Mason McCormick 81,Max Iheanachor 74,Spencer Anderson 71,Dylan Cook 68,Gennings Dunker 68,Brock Hoffman 66,Ryan McCollum 64,Jack Driscoll 64
+DL:Cameron Heyward 92,Derrick Harmon 80,Keeanu Benton 79,Sebastian Joseph-Day 72,Yahya Black 70,Dean Lowry 65,Esezi Otomewo 64
+LB:T.J. Watt 94,Alex Highsmith 85,Nick Herbig 84,Patrick Queen 81,Payton Wilson 78,Jack Sawyer 76,Cole Holcomb 69,Carson Bruener 63
+DB:Jalen Ramsey 89,Jamel Dean 83,Jaquan Brisker 79,DeShon Elliott 79,Asante Samuel Jr. 69,Brandin Echols 69,Daylen Everette 76,Robert Spears-Jennings 68
+K:Chris Boswell 88
+P:Cameron Johnston 75
+LS:Christian Kuntz 68`.split('\n').flatMap(l=>{const[pos,x]=l.split(':');return x.split(',').map(n=>{const k=n.lastIndexOf(' ');return{name:n.slice(0,k),ovr:+n.slice(k+1),pos}})});o.CLE=`QB:Deshaun Watson 70,Shedeur Sanders 73,Taylen Green 66
+RB:Quinshon Judkins 84,Dylan Sampson 76,Raheim Sanders 67
+WR:Jerry Jeudy 79,KC Concepcion 81,Denzel Boston 81,Isaiah Bond 73,Malachi Corley 69,Tylan Wallace 68
+TE:Harold Fannin Jr. 85,Blake Whiteheart 66,Carsen Ryan 65
+OL:Zion Johnson 80,Spencer Fano 79,Tytus Howard 79,Elgton Jenkins 78,Teven Jenkins 75,Dawand Jones 72,Zak Zinter 68,Luke Wypler 68,Austin Barber 67,Parker Brailsford 66
+DL:Jared Verse 87,Mason Graham 84,Maliek Collins 78,Isaiah McGuire 76,Mike Hall Jr. 72,Alex Wright 72,Derek Barnett 70,Kalia Davis 66,Sam Kamara 64
+LB:Carson Schwesinger 86,Quincy Williams 78,Sam Williams 70,Winston Reid 63,Justin Jefferson 63,Easton Mascarenas-Arnold 62,Edefuan Ulofoshio 61
+DB:Denzel Ward 96,Grant Delpit 82,Tyson Campbell 81,Emmanuel McNeil-Warren 79,Ronnie Hickman 74,Mekhi Blackmon 68,Myles Harden 68,Daniel Thomas 65,Noah Igbinoghene 64
+K:Andre Szmyt 77
+P:Corey Bojorquez 76
+LS:Rex Sunahara 65`.split('\n').flatMap(l=>{const[pos,x]=l.split(':');return x.split(',').map(n=>{const k=n.lastIndexOf(' ');return{name:n.slice(0,k),ovr:+n.slice(k+1),pos}})});[['ATL','Daniel Jones','QB',83],['KC','Josh Downs','WR',81],['SF','Keenan Allen','WR',79],['SEA','Quenton Nelson','OL',92],['SF','DeForest Buckner','DL',88]].forEach(([t,name,pos,ovr])=>{o[t]=o[t].filter(p=>p.name!==name);o[t].push({name,pos,ovr})});return o}
+const DEF=['DEF','DL','LB','EDGE','DT','CB','S','DB'],OFF=['QB','RB','WR','TE','OL','OT'];
+const wt=v=>v>=95?3.75:v>=90?2.5:v>=85?1.75:1,avg=l=>l.reduce((s,v)=>s+v*wt(v),0)/l.reduce((s,v)=>s+wt(v),0);const side=(a,g)=>{const off=g===OFF,need=off?{QB:1,RB:1,WR:3,TE:1,OL:5}:{F:6,DB:5},map={OT:'OL',DEF:'F',DL:'F',LB:'F',EDGE:'F',DT:'F',CB:'DB',S:'DB'};const t=[];for(const p of best([...S.rosters[a]])){const k=map[p.pos]||p.pos;if(need[k]>0){need[k]--;t.push(p.ovr)}}while(t.length<11)t.push(79);return avg(t)},special=a=>{const l=S.rosters[a].filter(p=>['K','P','LS'].includes(p.pos));return l.length?avg(l.map(p=>p.ovr)):73},str=a=>(side(a,OFF)+side(a,DEF)+.5*special(a))/2.5;
+function makeSchedule(){const divs={};teams.forEach(t=>(divs[t[2]]=divs[t[2]]||[]).push(t[1]));const d=Object.values(divs).sort(()=>Math.random()-.5),w=[];
+for(let r=0;r<6;r++){const g=[];for(const x of d){const p=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]][r%3];for(const[i,j]of p)g.push(r<3?[x[i],x[j]]:[x[j],x[i]])}w.push(g)}
+for(let r=0;r<3;r++){const pairs=[[0,7],[1,6],[2,5],[3,4]].map(([i,j])=>{const c=k=>k===0?0:1+(k-1+r)%7;return[d[c(i)],d[c(j)]]});for(let k=0;k<(r<2?4:3);k++){const g=[];for(const[x,y]of pairs)for(let i=0;i<4;i++)g.push((i+k)%2?[x[i],y[(i+k)%4]]:[y[(i+k)%4],x[i]]);w.push(g)}}
+return w.sort(()=>Math.random()-.5)}
+function game(h,a){const n=()=>Math.random()+Math.random()+Math.random()-1.5;const m=(str(h)-str(a))*4+2+n()*22;let l=10+rnd(18),x=l+Math.max(1,Math.round(Math.abs(m)));return m>0?[x,l]:[l,x]}
+function startSeason(){S.phase='season';S.week=0;S.sched=makeSchedule();S.rec={};ab.forEach(a=>S.rec[a]={w:0,l:0,d:0});S.log=[]}
+function playWeek(){for(const[h,a]of S.sched[S.week]){const[x,y]=game(h,a),H=S.rec[h],A=S.rec[a];H.d+=x-y;A.d+=y-x;(x>y?H:A).w++;(x>y?A:H).l++;if(h===S.team||a===S.team)S.log.push(`Week ${S.week+1}: ${a} ${y} at ${h} ${x}`)}if(++S.week===17){S.phase='playoffs';S.round=0;S.alive={AFC:seeds('AFC'),NFC:seeds('NFC')};S.results=[]}}
+const cmp=(a,b)=>S.rec[b].w-S.rec[a].w||S.rec[b].d-S.rec[a].d;
+function seeds(c){const list=teams.filter(t=>t[2].startsWith(c)).map(t=>t[1]).sort(cmp),seen={},win=[],rest=[];for(const a of list){const v=T(a)[2];(seen[v]?rest:win).push(a);seen[v]=1}return[...win,...rest.slice(0,3)]}
+function playRound(){const names=['Wild Card','Divisional','Conference Championship','Super Bowl'],r=S.round;
+const play=(h,a,neutral)=>{let[x,y]=game(h,a);if(neutral&&Math.random()<.5){[x,y]=game(a,h);[x,y]=[y,x]}S.results.push(`${names[r]}: ${a} ${y}, ${h} ${x}`);return x>y?h:a};
+if(r===3){S.champ=play(S.alive.AFC[0],S.alive.NFC[0],1);S.history.push(`${S.year}: ${T(S.champ)[0]}`);S.phase='over';return}
+for(const c of['AFC','NFC']){const all=seeds(c),q=S.alive[c].slice(),next=r===0?[q.shift()]:[];while(q.length)next.push(play(q.shift(),q.pop()));S.alive[c]=next.sort((a,b)=>all.indexOf(a)-all.indexOf(b))}S.round++}
+function startOffseason(){S.order=ab.slice().sort((a,b)=>cmp(b,a));S.pool=[];for(const a of ab){S.rosters[a].forEach(p=>p.ovr=Math.max(65,Math.min(99,p.ovr+rnd(7)-3)));S.pool.push(...S.rosters[a].splice(rnd(S.rosters[a].length),1))}best(S.pool);S.signed=0;S.phase='offseason';S.msg=''}
+function sign(i){if(S.signed>=2)return;S.rosters[S.team].push(...S.pool.splice(i,1));S.signed++}
+function trade(){const a=$('other').value,i=+$('give').value,j=+$('get').value,mine=S.rosters[S.team],theirs=S.rosters[a],g=mine[i],t=theirs[j];if(g.ovr>=t.ovr+1){mine[i]=t;theirs[j]=g;S.msg=`Trade accepted: you got ${t.name}.`}else S.msg=`Declined. They want someone rated ${t.ovr+1} or higher.`}
+function startDraft(){for(const a of ab)if(a!==S.team&&S.pool.length)S.rosters[a].push(S.pool.shift());
+let c;if(S.year===2026)c=P.split(',').map((x,i)=>{const k=x.lastIndexOf(' ');return{name:x.slice(0,k),pos:x.slice(k+1),ovr:Math.round(86-i*.5)}});else c=[];
+const F=['Jalen','Marcus','Caleb','Isaiah','Tyler','Jordan','Malik','Cole'],L=['Brooks','Hayes','Carter','Reed','Bishop','Sutton','Vance','Monroe'],ps=['QB','RB','WR','TE','EDGE','CB','DT','LB'];
+while(c.length<70)c.push({name:F[rnd(8)]+' '+L[rnd(8)]+' (fictional)',pos:ps[rnd(8)],ovr:(S.year===2026?66:70)+rnd(S.year===2026?8:17)});
+S.class=best(c);S.pick=0;S.phase='draft';autoPick()}
+function autoPick(){while(S.pick<64&&S.order[S.pick%32]!==S.team){S.rosters[S.order[S.pick%32]].push(S.class.shift());S.pick++}if(S.pick>=64)nextYear()}
+function draft(i){S.rosters[S.team].push(...S.class.splice(i,1));S.pick++;autoPick()}
+function nextYear(){for(const a of ab)S.rosters[a]=best(S.rosters[a]).slice(0,53);S.year++;startSeason()}
+const btn=(t,f,c='')=>`<button class="${c}" onclick="${f}">${t}</button>`,rows=(l,f)=>`<div class="roster">${l.map((p,i)=>`<div class="player"><span>${p.name} • ${p.pos}</span><span class="ovr">${p.ovr}</span>${f?f(i):''}</div>`).join('')}</div>`;
+function act(f){f();save();draw()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function choose(a){S={team:a,year:2026,rosters:newRosters(),history:[]};startSeason();S.tab='home';save();draw()}
+function quit(){if($('quit').dataset.sure){S=null;try{localStorage.removeItem(KEY)}catch(e){}draw()}else{$('quit').dataset.sure=1;$('quit').textContent='Tap again to erase this franchise'}}
+function standings(){return['AFC','NFC'].map(c=>`<h3>${c} seeds: ${seeds(c).map((a,i)=>i+1+'. '+a).join(', ')}</h3><div class="roster">${['East','North','South','West'].map(v=>`<div class="panel"><b>${c} ${v}</b>${teams.filter(t=>t[2]===c+' '+v).map(t=>t[1]).sort(cmp).map(a=>`<div>${a} ${S.rec[a].w}-${S.rec[a].l} (${S.rec[a].d})</div>`).join('')}</div>`).join('')}</div>`).join('')}
+function draw(){const q=$('search').value.toLowerCase(),c=$('conference').value,d=$('division').value;$('selectScreen').classList.toggle('hidden',!!S);$('game').classList.toggle('hidden',!S);
+if(!S){const f=teams.filter(t=>t[0].toLowerCase().includes(q)&&t[2].startsWith(c)&&t[2].endsWith(d));$('count').textContent=f.length+' franchises';$('teams').innerHTML=f.map(t=>`<button class="team" style="--team:${t[3]}" onclick="choose('${t[1]}')"><img src="https://a.espncdn.com/i/teamlogos/nfl/500/${t[1].toLowerCase()}.png" alt="" onerror="this.remove()"><b>${t[0]}</b><small>${t[2]}</small></button>`).join('');return}
+const me=S.team,r=S.rec[me];let h=`<h2>${T(me)[0]}</h2><p>${S.year} season • ${r.w}-${r.l} • Overall ${Math.round(str(me))} • Offense ${Math.round(side(me,OFF))} • Defense ${Math.round(side(me,DEF))} • Special Teams ${Math.round(special(me))}</p><div class="actions">${['home','roster','standings','history'].map(t=>btn(t[0].toUpperCase()+t.slice(1),`act(()=>S.tab='${t}')`)).join('')}<button id="quit" onclick="quit()">New franchise</button></div>`;
+if(S.tab==='roster')h+=rows(best(S.rosters[me]));else if(S.tab==='standings')h+=standings();else if(S.tab==='history')h+=`<h3>Champions</h3>${S.history.join('<br>')||'No Super Bowls played yet.'}`;
+else if(S.phase==='season'){const g=S.sched[S.week].find(g=>g.includes(me));h+=`<h3>Week ${S.week+1} of 17: ${g[1]} at ${g[0]}</h3><div class="actions">${btn('Play week','act(playWeek)','primary')}${btn('Sim to playoffs',"act(()=>{while(S.phase==='season')playWeek()})")}</div><p>${S.log.slice().reverse().join('<br>')}</p>`}
+else if(S.phase==='playoffs'||S.phase==='over'){h+=`<h3>${S.phase==='over'?T(S.champ)[0]+' win the Super Bowl':'Playoffs'}</h3><p>AFC: ${S.alive.AFC.join(', ')}<br>NFC: ${S.alive.NFC.join(', ')}</p>${S.phase==='over'?btn('Start offseason','act(startOffseason)','primary'):btn('Play next round','act(playRound)','primary')}<p>${S.results.join('<br>')}</p>`}
+else if(S.phase==='offseason'){const o=S.other&&S.other!==me?S.other:ab.find(a=>a!==me),opt=l=>l.map((p,i)=>`<option value="${i}">${p.name} ${p.ovr}</option>`).join('');h+=`<h3>Trade</h3><p>${S.msg}</p><div class="controls"><select id="other" onchange="act(()=>S.other=this.value)">${ab.filter(a=>a!==me).map(a=>`<option ${a===o?'selected':''}>${a}</option>`).join('')}</select><select id="give">${opt(S.rosters[me])}</select><select id="get">${opt(S.rosters[o])}</select>${btn('Offer trade','act(trade)')}</div><h3>Free agency (${2-S.signed} signings left)</h3>${btn('Go to the draft','act(startDraft)','primary')}${rows(S.pool.slice(0,12),i=>btn('Sign',`act(()=>sign(${i}))`))}`}
+else h+=`<h3>${S.year+1} Draft: round ${Math.floor(S.pick/32)+1}, pick ${S.pick%32+1}</h3>${rows(S.class.slice(0,20),i=>btn('Draft',`act(()=>draft(${i}))`))}`;
+$('game').innerHTML=h}
+for(const id of['search','conference','division'])$(id).oninput=draw;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}draw();
+</script></html>
